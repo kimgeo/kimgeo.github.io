@@ -26,6 +26,9 @@ Plus 5 manuscripts currently under review with Springer.
 
 ## Links
 - 🌐 Portfolio: https://kimgeo.github.io
-- 🎓 Google Scholar: <!-- add URL -->
-- 💼 LinkedIn: <!-- add URL -->
+- 🎓 Google Scholar: https://scholar.google.com/citations?user=IK4oH30AAAAJ&hl
+- 💼 LinkedIn: https://www.linkedin.com/in/kimunna
+- 📘 Facebook: https://www.facebook.com/kimunna.jnu.geo
+- 💬 WhatsApp: https://wa.me/8801521446525
+- 🐙 GitHub: https://github.com/kimgeo
 - 🆔 ORCID: https://orcid.org/0009-0003-5925-550X
