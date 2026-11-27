@@ -121,6 +121,8 @@ em { font-style: italic; color: var(--accent); }
   border: 1px solid var(--border); transition: all 0.2s;
 }
 .hero-links .hl:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); text-decoration: none; }
+.logo { width: 18px; height: 18px; object-fit: contain; vertical-align: middle; margin-right: 6px; }
+.logo-sm { width: 15px; height: 15px; object-fit: contain; vertical-align: middle; margin-right: 6px; }
 
 /* Sections */
 .section { padding: 80px 0; }
