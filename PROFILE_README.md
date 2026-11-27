@@ -25,7 +25,7 @@ ArcGIS Pro · QGIS · Google Earth Engine · Python (ArcPy, GeoPandas, RasterIO,
 Plus 5 manuscripts currently under review with Springer.
 
 ## Links
-- 🌐 Portfolio: https://YOUR-USERNAME.github.io  <!-- replace -->
+- 🌐 Portfolio: https://kimgeo.github.io
 - 🎓 Google Scholar: <!-- add URL -->
 - 💼 LinkedIn: <!-- add URL -->
 - 🆔 ORCID: https://orcid.org/0009-0003-5925-550X
