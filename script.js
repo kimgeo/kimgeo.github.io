@@ -23,8 +23,12 @@ const filters = document.querySelectorAll('.filter');
 const pubs = document.querySelectorAll('.pub');
 filters.forEach(f => {
   f.addEventListener('click', () => {
-    filters.forEach(x => x.classList.remove('active'));
+    filters.forEach(x => {
+      x.classList.remove('active');
+      x.setAttribute('aria-pressed', 'false');
+    });
     f.classList.add('active');
+    f.setAttribute('aria-pressed', 'true');
     const type = f.dataset.filter;
     pubs.forEach(p => {
       const show = type === 'all' || p.dataset.type === type;

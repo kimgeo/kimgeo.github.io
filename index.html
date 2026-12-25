@@ -3,24 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Md Kamrul Islam — GIS & Remote Sensing Researcher</title>
-  <meta name="description" content="Portfolio of Md Kamrul Islam: GIS & remote sensing researcher working on flood, coastal and multi-hazard modelling, geospatial machine learning, and time-series analysis in Bangladesh." />
+  <title>Md Kamrul Islam — GIS &amp; Remote Sensing Researcher</title>
+  <meta name="description" content="Portfolio of Md Kamrul Islam: GIS &amp; remote sensing researcher working on flood, coastal and multi-hazard modelling, geospatial machine learning, and time-series analysis in Bangladesh." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="bg-blob blob-1"></div>
-  <div class="bg-blob blob-2"></div>
-  <div class="bg-blob blob-3"></div>
-
   <header class="site-header">
-    <nav class="nav">
+    <nav class="nav" aria-label="Primary navigation">
       <a class="brand" href="#top">Md Kamrul Islam<span class="dot">.</span></a>
       <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
       <ul class="nav-links">
         <li><a href="#about">About</a></li>
+        <li><a href="#tools">Tools</a></li>
         <li><a href="#skills">Skills</a></li>
         <li><a href="#experience">Experience</a></li>
         <li><a href="#publications">Publications</a></li>
@@ -36,28 +33,29 @@
       <div class="hero-inner">
         <div class="hero-text">
           <p class="eyebrow">GIS &amp; Remote Sensing Researcher</p>
-          <h1>Turning satellite data into <span class="grad">climate resilience</span> insights.</h1>
+          <h1>Turning satellite data into <span class="accent-text">climate resilience</span> insights.</h1>
           <p class="hero-sub">
-            I am Md Kamrul Islam — a GIS and remote sensing researcher with 5+ years of experience turning
+            I am Md Kamrul Islam &mdash; a GIS and remote sensing researcher with 5+ years of experience turning
             multi-temporal satellite data into machine-learning&ndash;based hazard and vulnerability assessments:
-            flood susceptibility, coastal multi-hazard risk, river erosion, groundwater potential and
+            flood susceptibility, coastal multi-hazard risk, river erosion, groundwater potential, and
             urban growth&ndash;climate dynamics across Bangladesh.
           </p>
           <div class="hero-cta">
             <a class="btn btn-primary" href="#publications">View Publications</a>
+            <a class="btn btn-outline" href="#tools">Research Tools</a>
             <a class="btn btn-ghost" href="#contact">Get in touch</a>
           </div>
           <ul class="hero-stats">
             <li><strong>3</strong><span>Peer-reviewed papers</span></li>
             <li><strong>5</strong><span>Manuscripts under review</span></li>
-            <li><strong>6+</strong><span>First author papers under preparation</span></li>
-            <li><strong>15+</strong><span>Co-author papers under preparation</span></li>
-            <li><strong>3</strong><span>International Conference</span></li>
+            <li><strong>6+</strong><span>First-author manuscripts</span></li>
+            <li><strong>15+</strong><span>Co-author manuscripts</span></li>
+            <li><strong>3</strong><span>International conferences</span></li>
             <li><strong>5+</strong><span>Years of experience</span></li>
           </ul>
         </div>
         <div class="hero-photo-wrap">
-          <div class="photo-ring">
+          <div class="photo-frame">
             <img src="profile.jpg" alt="Md Kamrul Islam" class="photo" />
           </div>
           <div class="hero-links">
@@ -73,7 +71,7 @@
       </div>
     </section>
 
-    <section id="about" class="section">
+    <section id="about" class="section section-alt">
       <div class="container">
         <div class="section-head">
           <span class="section-kicker">About</span>
@@ -85,11 +83,11 @@
               I&rsquo;m a problem solver. I am a GIS and remote sensing researcher with 5+ years of experience turning
               multi-temporal satellite data into machine-learning&ndash;based hazard and vulnerability assessments. My work centres on
               flood susceptibility, coastal multi-hazard risk, river erosion, groundwater potential zones, urban growth&ndash;climate
-              dynamics and time-series analysis in Bangladesh, using Python (ArcPy, GeoPandas, RasterIO, PyTorch, Scikit-Learn),
-              Google Earth Engine (geemap), ArcGIS Pro and QGIS.
+              dynamics, and time-series analysis in Bangladesh, using Python (ArcPy, GeoPandas, RasterIO, PyTorch, Scikit-Learn),
+              Google Earth Engine (geemap), ArcGIS Pro, and QGIS.
             </p>
             <p>
-              I combine time-series analysis, LULC change detection and ML/DL modelling with rigorous geodatabase quality control,
+              I combine time-series analysis, LULC change detection, and ML/DL modelling with rigorous geodatabase quality control,
               gained as a GIS Data Quality Manager on a national mapping project.
             </p>
             <p class="goal">
@@ -113,6 +111,42 @@
       </div>
     </section>
 
+    <section id="tools" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Research Tools</span>
+          <h2 class="section-title">Interactive tools for geospatial research.</h2>
+        </div>
+        <div class="tool-card">
+          <div class="tool-main">
+            <div class="tool-meta">
+              <span class="tool-badge">Interactive Web Tool</span>
+              <span class="tool-badge tool-badge-subtle">Free &middot; Browser-based</span>
+            </div>
+            <h3>AHP Calculator</h3>
+            <p>
+              A lightweight, browser-based Analytic Hierarchy Process (AHP) calculator built for multi-criteria
+              decision analysis in GIS and environmental research. Compare criteria on the Saaty 1&ndash;9 scale,
+              compute eigenvector weights automatically, verify the Consistency Ratio (CR), inspect the full
+              pairwise matrix, and import or export results directly as Excel (<code>.xlsx</code> / <code>.csv</code>).
+            </p>
+            <div class="chips">
+              <span>Saaty 1&ndash;9 Scale</span>
+              <span>Auto CR &amp; CI Check</span>
+              <span>Eigenvector Weights</span>
+              <span>Visual Ranking</span>
+              <span>Excel Import / Export</span>
+              <span>Light &amp; Dark Mode</span>
+            </div>
+          </div>
+          <div class="tool-actions">
+            <a class="btn btn-primary" href="tools/ahp-calculator.html">Open AHP Calculator &rarr;</a>
+            <p class="tool-note">No login required &middot; Runs entirely in your browser</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="skills" class="section section-alt">
       <div class="container">
         <div class="section-head">
@@ -124,7 +158,7 @@
             <h3>GIS &amp; Remote Sensing</h3>
             <div class="chips">
               <span>ArcGIS Pro/Desktop</span><span>QGIS</span><span>ERDAS Imagine</span><span>TerrSet</span><span>RustGIS</span>
-              <span>Google Earth Engine (Python API - geemap)</span><span>Multi-temporal image analysis</span><span>Time-series analysis</span><span>Erosion mapping</span>
+              <span>Google Earth Engine (Python API &ndash; geemap)</span><span>Multi-temporal image analysis</span><span>Time-series analysis</span><span>Erosion mapping</span>
               <span>River dynamics</span><span>Coastal multi-hazard</span><span>LULC</span><span>Change detection</span>
             </div>
           </div>
@@ -145,16 +179,16 @@
             </div>
           </div>
           <div class="skill-card">
-            <h3>Languages</h3>
-            <div class="chips">
-              <span>Bangla (mother tongue)</span><span>English (professional working proficiency)</span>
-            </div>
-          </div>
-          <div class="skill-card">
             <h3>AI &amp; Prompt Engineering</h3>
             <div class="chips">
               <span>Prompt engineering</span><span>Effective use of AI models</span><span>Agentic AI</span>
               <span>AI-assisted workflows</span>
+            </div>
+          </div>
+          <div class="skill-card skill-card-wide">
+            <h3>Languages</h3>
+            <div class="chips">
+              <span>Bangla (native)</span><span>English (professional working proficiency)</span>
             </div>
           </div>
         </div>
@@ -240,10 +274,10 @@
           <span class="section-kicker">Publications</span>
           <h2 class="section-title">Peer-reviewed &amp; in review.</h2>
         </div>
-        <div class="filter-bar">
-          <button class="filter active" data-filter="all">All</button>
-          <button class="filter" data-filter="published">Published</button>
-          <button class="filter" data-filter="review">Under review</button>
+        <div class="filter-bar" role="group" aria-label="Filter publications">
+          <button class="filter active" data-filter="all" aria-pressed="true">All</button>
+          <button class="filter" data-filter="published" aria-pressed="false">Published</button>
+          <button class="filter" data-filter="review" aria-pressed="false">Under review</button>
         </div>
         <ol class="pub-list">
           <li class="pub" data-type="published">
@@ -436,7 +470,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p>&copy; <span id="year"></span> Md Kamrul Islam &mdash; Crafted with care &mdash; hosted on GitHub Pages.</p>
+      <p>&copy; <span id="year"></span> Md Kamrul Islam &mdash; Hosted on GitHub Pages.</p>
     </div>
   </footer>
 

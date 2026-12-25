@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AHP Calculator — Md Kamrul Islam</title>
+<meta name="description" content="Interactive Analytic Hierarchy Process (AHP) Calculator with Saaty 1–9 pairwise comparisons, automatic Consistency Ratio (CR) check, eigenvector weights, visual ranking, and Excel import/export." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet" />
+<script>
+try { const t = localStorage.getItem("ahp-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<style>
+/* ── RESET & BASE ─────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #f3efe6;
+  --surface:   #fbf9f4;
+  --surface2:  #f0ebde;
+  --border:    #d8d1c0;
+  --border2:   #bfb7a3;
+  --accent:    #1f6f5c;
+  --accent2:   #185a4a;
+  --accent-dim:#164f42;
+  --text:      #1f2a26;
+  --text2:     #55605a;
+  --text3:     #7d857f;
+  --good:      #1f7a3d;
+  --good-bg:   #e3f1e6;
+  --good-bdr:  #8fc29d;
+  --bad:       #b3261e;
+  --bad-bg:    #fbe9e7;
+  --bad-bdr:   #d98b84;
+  --gold:      #b8860b;
+  --diag:      #e9e3d3;
+  --head:      #ece6d6;
+  --radius:    6px;
+  --radius-lg: 8px;
+  --mono:      'IBM Plex Mono', monospace;
+  --sans:      'IBM Plex Sans', sans-serif;
+  --serif:     'Source Serif 4', Georgia, serif;
+  --eq-bg: #e6efec; --eq-bdr: #b4cdc5;
+  --pref-bg: #fff3d6; --pref-bdr: #e2bd6b; --pref-text: #8a5a00; --pref-hover: #b8860b;
+  --ok-bg: #e3f1e6; --ok-text: #1f7a3d; --ok-bdr: #a9d3b3; --ok-hover: #d3e9d8;
+  --err-bg: #fbe9e7; --err-bdr: #c0392b; --err-text: #b3261e;
+  color-scheme: light;
+  --shadow:    0 2px 10px rgba(60,50,30,.12);
+}
+:root[data-theme="dark"] {
+  --bg: #0f1514; --surface: #161d1b; --surface2: #1d2624; --border: #2b3835; --border2: #3a4a46;
+  --accent: #2b8f77; --accent2: #5fcfb3; --accent-dim: #1f6f5c;
+  --text: #e4ece9; --text2: #98a8a3; --text3: #70807b;
+  --good: #3fb950; --good-bg: #0d2818; --good-bdr: #238636;
+  --bad: #f85149; --bad-bg: #2d1317; --bad-bdr: #da3633;
+  --gold: #d29922; --diag: #1f2b29; --head: #14211e;
+  --eq-bg: #10261f; --eq-bdr: #21493c;
+  --pref-bg: #2a2208; --pref-bdr: #6b5410; --pref-text: #f0b429; --pref-hover: #d9a441;
+  --ok-bg: #0d2818; --ok-text: #4ade80; --ok-bdr: #238636; --ok-hover: #12351f;
+  --err-bg: #2d1317; --err-bdr: #da3633; --err-text: #f85149;
+  --shadow: 0 4px 24px rgba(0,0,0,.4);
+  color-scheme: dark;
+}
+:root[data-theme="dark"] header { background: #13241f; }
+:root[data-theme="dark"] .logo-hex { color: #13241f; }
+
+/* theme toggle & back link */
+.header-right { display: flex; align-items: center; gap: 14px; }
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: #e6efe9; text-decoration: none;
+  font-family: var(--sans); font-size: 12px; font-weight: 500;
+  padding: 6px 12px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.22);
+  background: rgba(255,255,255,.06);
+  transition: background .15s, border-color .15s;
+  white-space: nowrap;
+}
+.back-link:hover { background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.36); }
+.theme-toggle {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  background: rgba(255,255,255,.08); color: #f6f1e4;
+  border: 1px solid rgba(255,255,255,.22); border-radius: 999px;
+  padding: 5px 12px 5px 6px; font-family: var(--sans); font-size: 12px; font-weight: 500;
+  transition: background .15s;
+  white-space: nowrap;
+}
+.theme-toggle:hover { background: rgba(255,255,255,.16); }
+.theme-toggle .tt-icon {
+  width: 22px; height: 22px; border-radius: 50%; background: #d9a441; color: #1f3a33;
+  display: flex; align-items: center; justify-content: center; font-size: 13px; line-height: 1;
+}
+@media (max-width: 980px) { .header-sub { display: none; } }
+
+html { font-size: 14px; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── SCROLLBAR ────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ── HEADER ───────────────────────────────────────── */
+header {
+  background: #1f3a33;
+  border-bottom: 3px solid #d9a441;
+  padding: 0 24px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  gap: 12px;
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.logo-hex {
+  clip-path: none;
+  border-radius: 5px;
+  width: 40px;
+  height: 32px;
+  background: #d9a441;
+  color: #1f3a33;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  flex-shrink: 0;
+}
+
+.header-title {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: #f6f1e4;
+  line-height: 1.15;
+}
+
+.header-by {
+  font-size: 11px;
+  color: #b9cdc5;
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-sub {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #a9c2b9;
+  letter-spacing: .04em;
+}
+
+/* ── LAYOUT ───────────────────────────────────────── */
+.app {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  height: calc(100vh - 60px);
+}
+
+/* ── LEFT PANEL ───────────────────────────────────── */
+.left-panel {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-head {
+  padding: 20px 20px 0;
+}
+
+.panel-title {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.panel-desc {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.divider { height: 1px; background: var(--border); margin: 0 0 14px; }
+
+/* Criteria list */
+.criteria-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 16px;
+}
+
+.criterion-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  animation: slideIn .2s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.crit-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  width: 18px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.crit-input {
+  flex: 1;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  padding: 8px 12px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.crit-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(31,111,92,.18);
+}
+
+.crit-input::placeholder { color: var(--text3); }
+
+/* Buttons area */
+.btn-area {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border: none;
+  border-radius: var(--radius);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+  letter-spacing: .01em;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--accent2); }
+.btn-primary:disabled { background: var(--border2); color: var(--text3); cursor: not-allowed; }
+
+.btn-secondary {
+  background: var(--surface2);
+  color: var(--text2);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { border-color: var(--border2); color: var(--text); }
+.btn-secondary:disabled { opacity: .4; cursor: not-allowed; }
+
+.btn-export {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  border: 1px solid var(--ok-bdr);
+}
+.btn-export:hover { background: var(--ok-hover); }
+.btn-export:disabled { background: var(--surface2); color: var(--text3); border-color: var(--border); cursor: not-allowed; }
+
+.helper-links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── RIGHT PANEL ──────────────────────────────────── */
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* Stats bar */
+.stats-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.stats-left { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .1em;
+  color: var(--text3);
+  text-transform: uppercase;
+}
+
+.stat-value {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text2);
+  transition: color .3s;
+}
+
+.stat-value.active { color: var(--text); }
+
+/* CR Badge */
+.cr-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 10px 20px;
+  min-width: 160px;
+  transition: all .3s;
+}
+
+.cr-badge.good {
+  background: var(--good-bg);
+  border-color: var(--good-bdr);
+}
+.cr-badge.bad {
+  background: var(--bad-bg);
+  border-color: var(--bad-bdr);
+}
+
+.cr-badge-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 2px;
+}
+
+.cr-badge.good .cr-badge-label { color: var(--good); opacity: .85; }
+.cr-badge.bad  .cr-badge-label { color: var(--bad);  opacity: .85; }
+
+.cr-badge-value {
+  font-family: var(--mono);
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--text3);
+  line-height: 1;
+  transition: color .3s;
+}
+
+.cr-badge.good .cr-badge-value { color: var(--good); }
+.cr-badge.bad  .cr-badge-value { color: var(--bad); }
+
+.cr-badge-note {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text3);
+  margin-top: 3px;
+}
+.cr-badge.good .cr-badge-note { color: var(--good); }
+.cr-badge.bad  .cr-badge-note { color: var(--bad); }
+
+/* ── TABS ─────────────────────────────────────────── */
+.tabs-bar {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  background: var(--surface);
+  overflow-x: auto;
+}
+
+.tab-btn {
+  background: none;
+  border: none;
+  color: var(--text3);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 12px 16px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all .15s;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+
+.tab-btn:hover { color: var(--text2); }
+.tab-btn.active {
+  color: var(--accent2);
+  border-bottom-color: var(--accent);
+}
+
+/* ── TAB CONTENT ──────────────────────────────────── */
+.tab-content {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.tab-pane {
+  display: none;
+  height: 100%;
+  overflow: auto;
+  padding: 20px 24px;
+}
+
+.tab-pane.active { display: block; }
+
+/* ── PLACEHOLDER ──────────────────────────────────── */
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 220px;
+  gap: 10px;
+  color: var(--text3);
+  font-family: var(--mono);
+  font-size: 13px;
+  text-align: center;
+}
+
+.placeholder-icon {
+  font-size: 36px;
+  opacity: .35;
+}
+
+.placeholder-btn {
+  margin-top: 8px;
+}
+
+/* ── PAIRWISE TABLE ───────────────────────────────── */
+.pairs-header {
+  display: grid;
+  grid-template-columns: 1fr 36px 1fr 230px;
+  gap: 0;
+  background: var(--head);
+  border: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  padding: 8px 16px;
+  margin-bottom: 0;
+}
+
+.pairs-header span {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  text-align: center;
+}
+
+.pairs-header span:first-child { text-align: right; }
+.pairs-header span:nth-child(3) { text-align: left; }
+
+.pair-row {
+  display: grid;
+  grid-template-columns: 1fr 36px 1fr 230px;
+  align-items: center;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: 6px 16px;
+  transition: background .15s;
+  animation: fadeRow .2s ease;
+}
+
+@keyframes fadeRow {
+  from { opacity: 0; transform: translateX(-6px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.pair-row:nth-child(odd)  { background: var(--surface); }
+.pair-row:nth-child(even) { background: var(--surface2); }
+.pair-row:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.pair-row:hover { background: var(--head); }
+
+.pair-name-a {
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+  color: var(--text);
+  padding-right: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pair-vs {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  text-align: center;
+}
+
+.pair-name-b {
+  font-size: 13px;
+  color: var(--text2);
+  padding-left: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pair-select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 6px 10px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color .15s;
+  width: 100%;
+}
+
+.pair-select:focus { border-color: var(--accent); }
+.pair-select:hover { border-color: var(--border2); }
+
+/* ── MATRIX TABLE ─────────────────────────────────── */
+.matrix-wrap {
+  overflow: auto;
+}
+
+.matrix-table {
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.matrix-table th,
+.matrix-table td {
+  padding: 8px 12px;
+  text-align: center;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.matrix-table .th-corner { background: transparent; }
+
+.matrix-table .th-col {
+  background: var(--head);
+  color: var(--accent2);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: .04em;
+  border: 1px solid var(--border);
+}
+
+.matrix-table .th-row {
+  background: var(--head);
+  color: var(--accent2);
+  font-size: 11px;
+  text-align: left;
+  padding-left: 14px;
+  border: 1px solid var(--border);
+  letter-spacing: .02em;
+}
+
+.matrix-table .td-val {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  transition: background .2s;
+}
+
+.matrix-table .td-diag {
+  background: var(--diag);
+  color: var(--text3);
+  border: 1px solid var(--border);
+  font-weight: 500;
+}
+
+.matrix-table .td-weight {
+  background: var(--eq-bg);
+  color: var(--accent2);
+  font-weight: 500;
+  border: 1px solid var(--eq-bdr);
+}
+
+.matrix-table .th-weight {
+  background: var(--accent-dim);
+  color: #fff;
+  font-size: 11px;
+  border: 1px solid var(--accent);
+}
+
+.matrix-table .td-ci {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  border: 1px solid var(--ok-bdr);
+}
+
+.matrix-table .td-cr-good {
+  background: var(--good-bg);
+  color: var(--good);
+  font-weight: 500;
+  border: 1px solid var(--good-bdr);
+}
+
+.matrix-table .td-cr-bad {
+  background: var(--bad-bg);
+  color: var(--bad);
+  font-weight: 500;
+  border: 1px solid var(--bad-bdr);
+}
+
+.matrix-table .td-empty {
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+/* ── TOAST ────────────────────────────────────────── */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  padding: 12px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: var(--shadow);
+  z-index: 999;
+  animation: toastIn .25s ease;
+  transition: opacity .3s;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.toast.success { border-color: var(--good-bdr); color: var(--good); }
+.toast.error   { border-color: var(--bad-bdr);  color: var(--bad);  }
+
+/* ── OVER-9 CRITERIA WARNING ──────────────────────── */
+.crit-input.over-limit {
+  border-color: var(--err-bdr);
+  background: var(--err-bg);
+  color: var(--err-text);
+}
+.crit-input.over-limit:focus {
+  border-color: var(--err-text);
+  box-shadow: 0 0 0 3px rgba(248,81,73,.18);
+}
+.crit-num.over-limit { color: var(--err-text); }
+
+.over-limit-banner {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  background: var(--err-bg);
+  border: 1px solid var(--err-bdr);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  margin: 0 16px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--err-text);
+  font-family: var(--mono);
+  letter-spacing: .03em;
+  animation: slideIn .2s ease;
+}
+.over-limit-banner.show { display: flex; }
+
+/* ── PAIRWISE SELECT COLORING ─────────────────────── */
+.pair-select.val-equal {
+  background: var(--eq-bg);
+  border-color: var(--eq-bdr);
+  color: var(--accent);
+}
+.pair-select.val-pref {
+  background: var(--pref-bg);
+  border-color: var(--pref-bdr);
+  color: var(--pref-text);
+}
+.pair-select.val-pref:focus,
+.pair-select.val-pref:hover {
+  border-color: var(--pref-hover);
+}
+
+/* ── MATRIX VALUE COLORING ────────────────────────── */
+.matrix-table .td-val-one {
+  background: var(--eq-bg);
+  color: var(--accent);
+  border-color: var(--eq-bdr);
+}
+.matrix-table .td-val-pref {
+  background: var(--pref-bg);
+  color: var(--pref-text);
+  border-color: var(--pref-bdr);
+}
+
+/* ── IMPORT ZONE ──────────────────────────────────── */
+.dropzone {
+  border: 1.5px dashed var(--border2);
+  border-radius: var(--radius);
+  padding: 12px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  transition: all .15s;
+  line-height: 1.5;
+}
+.dropzone small {
+  display: block;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 10px;
+  color: var(--text3);
+}
+.dropzone:hover, .dropzone.drag {
+  border-color: var(--accent);
+  color: var(--accent2);
+  background: rgba(31,111,92,.08);
+}
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--text3);
+  font-family: var(--mono);
+  font-size: 10px;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 2px;
+}
+.link-btn:hover { color: var(--accent2); }
+
+/* ── RANKING ──────────────────────────────────────── */
+.rank-list { display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
+.rank-row {
+  display: grid;
+  grid-template-columns: 28px 180px 1fr 64px;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+}
+.rank-no { font-family: var(--mono); color: var(--text3); font-size: 12px; }
+.rank-name { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-track { background: var(--surface2); border-radius: 4px; height: 10px; overflow: hidden; }
+.rank-bar { height: 100%; background: linear-gradient(90deg, var(--accent-dim), var(--accent2)); border-radius: 4px; transition: width .35s; }
+.rank-row:first-child .rank-bar { background: linear-gradient(90deg, #b07d12, var(--gold)); }
+.rank-pct { font-family: var(--mono); font-size: 12px; text-align: right; color: var(--text); }
+
+/* ── CREDIT ───────────────────────────────────────── */
+.credit {
+  border-top: 1px solid var(--border);
+  background: var(--surface2);
+  padding: 12px 16px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--text2);
+}
+.credit-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+.credit-name {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 1px 0 3px;
+}
+.credit-meta {
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--accent);
+}
+
+/* ── RESPONSIVE ───────────────────────────────────── */
+@media (max-width: 768px) {
+  header { padding: 0 14px; }
+  .header-by { display: none; }
+  .theme-toggle #ttLabel { display: none; }
+  .theme-toggle { padding: 4px; }
+  .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; min-height: calc(100vh - 60px); }
+  .left-panel { height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+  .criteria-list { max-height: 220px; }
+  .pairs-header, .pair-row { grid-template-columns: 1fr 28px 1fr; }
+  .pairs-header span:last-child { grid-column: 1 / -1; text-align: left; margin-top: 4px; }
+  .pair-select { grid-column: 1 / -1; margin-top: 6px; }
+  .rank-row { grid-template-columns: 24px 120px 1fr 54px; gap: 8px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ──────────────────────────────────────── -->
+<header>
+  <div class="header-logo">
+    <div class="logo-hex">AHP</div>
+    <div>
+      <div class="header-title">AHP Calculator</div>
+      <div class="header-by">by Md Kamrul Islam · Jagannath University, Dhaka</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="header-sub">Analytic Hierarchy Process &nbsp;·&nbsp; Saaty 1–9 Scale &nbsp;·&nbsp; <span id="headerCritNote">9 or fewer criteria recommended</span></div>
+    <a class="back-link" href="../index.html">← Portfolio</a>
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
+      <span class="tt-icon" id="ttIcon">☾</span><span id="ttLabel">Dark mode</span>
+    </button>
+  </div>
+</header>
+
+<!-- ── APP BODY ────────────────────────────────────── -->
+<div class="app">
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="panel-head">
+      <div class="panel-title">Criteria</div>
+      <div class="panel-desc">Add criteria (≤9 recommended).<br>Results update automatically.</div>
+      <div class="divider"></div>
+    </div>
+
+    <div class="criteria-list" id="criteriaList"></div>
+    <div class="over-limit-banner" id="overLimitBanner">
+      ⚠ Criteria beyond 9 reduce reliability of CR
+    </div>
+
+    <div class="btn-area">
+      <button class="btn btn-primary" id="btnAdd" onclick="addCriterion()">
+        <span>＋</span> Add Criterion
+      </button>
+      <button class="btn btn-secondary" id="btnRemove" onclick="removeCriterion()">
+        <span>✕</span> Remove Last
+      </button>
+      <div class="divider" style="margin:4px 0 0;"></div>
+      <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+        ⬆ Import from Excel
+        <small>click or drop .xlsx / .csv here<br>(matrix like the "Matrix (Plain)" sheet)</small>
+      </div>
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden />
+      <div class="helper-links">
+        <button class="link-btn" onclick="loadExample()">Load GIS example</button>
+        <button class="link-btn" onclick="downloadTemplate()">Sample format</button>
+      </div>
+      <button class="btn btn-export" id="btnExport" onclick="exportExcel()" disabled>
+        <span>⬇</span> Export to Excel
+      </button>
+    </div>
+    <div class="credit">
+      <div class="credit-label">Developed by</div>
+      <div class="credit-name">Md Kamrul Islam</div>
+      <div>Dept. of Geography and Environment</div>
+      <div>Jagannath University, Dhaka</div>
+      <div class="credit-meta">B.Sc 2018 · M.Sc 2019 · 10th Batch</div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+
+    <!-- Stats bar -->
+    <div class="stats-bar">
+      <div class="stats-left">
+        <div class="stat-item">
+          <span class="stat-label">λ max</span>
+          <span class="stat-value" id="statLmax">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">CI</span>
+          <span class="stat-value" id="statCI">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">n criteria</span>
+          <span class="stat-value" id="statN">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">n pairs</span>
+          <span class="stat-value" id="statPairs">0</span>
+        </div>
+      </div>
+      <div class="cr-badge" id="crBadge">
+        <div class="cr-badge-label">Consistency Ratio</div>
+        <div class="cr-badge-value" id="crValue">—</div>
+        <div class="cr-badge-note" id="crNote">add criteria to begin</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-bar">
+      <button class="tab-btn active" onclick="switchTab('pairs', this)">Pairwise Input</button>
+      <button class="tab-btn" onclick="switchTab('matrix', this)">AHP Matrix</button>
+      <button class="tab-btn" onclick="switchTab('weights', this)">Weights &amp; Ranking</button>
+    </div>
+
+    <!-- Tab content -->
+    <div class="tab-content">
+
+      <!-- Pairs tab -->
+      <div class="tab-pane active" id="tab-pairs">
+        <div id="pairsContainer">
+          <div class="placeholder">
+            <div class="placeholder-icon">⬡</div>
+            <div>Add criteria on the left to begin, or try a ready-made example.</div>
+            <button class="btn btn-secondary placeholder-btn" onclick="loadExample()">Load GIS flood example</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Matrix tab -->
+      <div class="tab-pane" id="tab-matrix">
+        <div id="matrixContainer">
+          <div class="placeholder">
+            <div class="placeholder-icon">⬢</div>
+            <div>Matrix will appear once criteria are added</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weights tab -->
+      <div class="tab-pane" id="tab-weights">
+        <div id="weightsContainer">
+          <div class="placeholder"><div class="placeholder-icon">▤</div><div>Ranking will appear once criteria are named</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ── SAATY SCALE ───────────────────────────────────────
+const SAATY_LABELS = [
+  "1  –  Equal importance",
+  "2  –  Weak",
+  "3  –  Moderate",
+  "4  –  Moderate-Strong",
+  "5  –  Strong",
+  "6  –  Strong-Plus",
+  "7  –  Very Strong",
+  "8  –  Very-Extreme",
+  "9  –  Extreme",
+];
+
+const SAATY_VALUES = {
+  "1  –  Equal importance": 1,
+  "2  –  Weak":             2,
+  "3  –  Moderate":         3,
+  "4  –  Moderate-Strong":  4,
+  "5  –  Strong":           5,
+  "6  –  Strong-Plus":      6,
+  "7  –  Very Strong":      7,
+  "8  –  Very-Extreme":     8,
+  "9  –  Extreme":          9,
+};
+
+// Reciprocal options (B more important than A) so any imported matrix can be represented
+const RECIP_LABELS = [9,8,7,6,5,4,3,2].map(k => {
+  const lbl = `1/${k}  –  B over A: ${SAATY_LABELS[k-1].split("–")[1].trim()}`;
+  SAATY_VALUES[lbl] = 1 / k;
+  return lbl;
+});
+function labelForValue(v) {
+  if (v >= 1) return SAATY_LABELS[Math.min(9, Math.round(v)) - 1];
+  const k = Math.min(9, Math.round(1 / v));
+  return k <= 1 ? SAATY_LABELS[0] : RECIP_LABELS[9 - k];
+}
+
+const RI = { 1:0, 2:0, 3:0.58, 4:0.90, 5:1.12, 6:1.24, 7:1.32, 8:1.41, 9:1.45, 10:1.49, 11:1.51, 12:1.54, 13:1.56, 14:1.57, 15:1.58 };
+
+// ── STATE ─────────────────────────────────────────────
+let criteria   = [];   // array of { name }
+let pairValues = {};   // "i,j" -> label string
+let lastResult = null;
+
+// ── AHP MATH ──────────────────────────────────────────
+function ahpCalc(mat) {
+  const n = mat.length;
+  // Power iteration for dominant eigenvector
+  let v = Array(n).fill(1);
+  for (let iter = 0; iter < 200; iter++) {
+    let nv = Array(n).fill(0);
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++)
+        nv[i] += mat[i][j] * v[j];
+    const s = nv.reduce((a, b) => a + b, 0);
+    nv = nv.map(x => x / s);
+    const diff = nv.reduce((a, x, i) => a + Math.abs(x - v[i]), 0);
+    v = nv;
+    if (diff < 1e-12) break;
+  }
+  const weights = v;
+  // Lambda max
+  let lmax = 0;
+  for (let i = 0; i < n; i++) {
+    let Aw = 0;
+    for (let j = 0; j < n; j++) Aw += mat[i][j] * weights[j];
+    lmax += Aw / weights[i];
+  }
+  lmax /= n;
+  const CI = (lmax - n) / (n - 1);
+  const ri = RI[n] ?? 1.49;
+  const CR = ri ? CI / ri : 0;
+  return { weights, lmax, CI, CR };
+}
+
+function fracStr(v) {
+  if (Math.abs(v - Math.round(v)) < 1e-9 && v >= 1) return String(Math.round(v));
+  for (let k = 2; k <= 9; k++) {
+    if (Math.abs(v - 1/k) < 0.01) return `1/${k}`;
+  }
+  return v.toFixed(3);
+}
+
+// ── EXAMPLE DATASET ───────────────────────────────────
+function loadExample() {
+  if (criteria.some(c => c.name.trim()) && !confirm("Replace the current criteria and comparisons with the GIS flood example?")) return;
+  criteria = [
+    { name: "Elevation" },
+    { name: "Slope" },
+    { name: "Rainfall" },
+    { name: "LULC" },
+    { name: "Dist. to River" },
+  ];
+  pairValues = {
+    "0,1": labelForValue(2),
+    "0,2": labelForValue(3),
+    "0,3": labelForValue(4),
+    "0,4": labelForValue(2),
+    "1,2": labelForValue(2),
+    "1,3": labelForValue(3),
+    "1,4": labelForValue(1),
+    "2,3": labelForValue(2),
+    "2,4": labelForValue(1 / 2),
+    "3,4": labelForValue(1 / 3),
+  };
+  renderCriteriaList();
+  recalculate();
+  showToast("Loaded 5-criterion GIS flood example", "success");
+}
+
+// ── CRITERIA ──────────────────────────────────────────
+function addCriterion() {
+  criteria.push({ name: "" });
+  if (criteria.length === 10) {
+    showToast("⚠ More than 9 criteria — consistency may be unreliable", "error");
+  }
+  renderCriteriaList();
+  const inputs = document.querySelectorAll(".crit-input");
+  if (inputs.length) inputs[inputs.length - 1].focus();
+  recalculate();
+}
+
+function removeCriterion() {
+  if (criteria.length === 0) return;
+  const last = criteria.length - 1;
+  Object.keys(pairValues).forEach(k => {
+    const [a, b] = k.split(",").map(Number);
+    if (a === last || b === last) delete pairValues[k];
+  });
+  criteria.pop();
+  renderCriteriaList();
+  recalculate();
+}
+
+function renderCriteriaList() {
+  const list = document.getElementById("criteriaList");
+  list.innerHTML = "";
+  const overLimit = criteria.length > 9;
+  criteria.forEach((c, i) => {
+    const isOver = i >= 9;
+    const row = document.createElement("div");
+    row.className = "criterion-row";
+    row.innerHTML = `
+      <span class="crit-num${isOver ? " over-limit" : ""}">${i + 1}.</span>
+      <input class="crit-input${isOver ? " over-limit" : ""}" type="text" placeholder="Criterion ${i+1}"
+             value="${esc(c.name)}" data-idx="${i}"
+             oninput="onNameChange(${i}, this.value)" />
+    `;
+    list.appendChild(row);
+  });
+  const banner = document.getElementById("overLimitBanner");
+  banner.classList.toggle("show", overLimit);
+  document.getElementById("btnAdd").disabled = false;
+  document.getElementById("statN").textContent = criteria.length;
+  const pairs = criteria.length * (criteria.length - 1) / 2;
+  document.getElementById("statPairs").textContent = pairs;
+}
+
+function onNameChange(idx, val) {
+  criteria[idx].name = val;
+  document.querySelectorAll(`[data-pair-a="${idx}"]`).forEach(el => {
+    el.textContent = val || `Criterion ${idx+1}`;
+  });
+  document.querySelectorAll(`[data-pair-b="${idx}"]`).forEach(el => {
+    el.textContent = val || `Criterion ${idx+1}`;
+  });
+  document.querySelectorAll(`[data-crit-idx="${idx}"]`).forEach(el => {
+    el.textContent = val || `Criterion ${idx+1}`;
+  });
+  recalculate();
+}
+
+// ── PAIRWISE PANEL ────────────────────────────────────
+function renderPairsPanel() {
+  const container = document.getElementById("pairsContainer");
+  const n = criteria.length;
+
+  if (n < 2) {
+    container.innerHTML = `<div class="placeholder">
+      <div class="placeholder-icon">⬡</div>
+      <div>Add at least 2 criteria to see pairwise comparisons, or load an example.</div>
+      <button class="btn btn-secondary placeholder-btn" onclick="loadExample()">Load GIS flood example</button>
+    </div>`;
+    return;
+  }
+
+  let html = `<div class="pairs-header">
+    <span>Criterion A</span><span></span><span>Criterion B</span>
+    <span style="text-align:center">Importance (A relative to B)</span>
+  </div>`;
+
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const key    = `${i},${j}`;
+      const na     = criteria[i].name || `Criterion ${i+1}`;
+      const nb     = criteria[j].name || `Criterion ${j+1}`;
+      const curVal = pairValues[key] || SAATY_LABELS[0];
+
+      const opt = lbl => `<option value="${esc(lbl)}" ${lbl === curVal ? "selected" : ""}>${esc(lbl)}</option>`;
+      const options = `<optgroup label="A more / equally important">${SAATY_LABELS.map(opt).join("")}</optgroup>` +
+                      `<optgroup label="B more important">${RECIP_LABELS.map(opt).join("")}</optgroup>`;
+
+      html += `<div class="pair-row">
+        <div class="pair-name-a" data-pair-a="${i}">${esc(na)}</div>
+        <div class="pair-vs">vs</div>
+        <div class="pair-name-b" data-pair-b="${j}">${esc(nb)}</div>
+        <select class="pair-select ${SAATY_VALUES[curVal] === 1 ? 'val-equal' : 'val-pref'}" data-key="${key}" onchange="onPairChange('${key}', this.value)">
+          ${options}
+        </select>
+      </div>`;
+    }
+  }
+
+  container.innerHTML = html;
+}
+
+function onPairChange(key, val) {
+  pairValues[key] = val;
+  const sel = document.querySelector(`.pair-select[data-key="${key}"]`);
+  if (sel) {
+    const isEqual = SAATY_VALUES[val] === 1;
+    sel.classList.toggle("val-equal", isEqual);
+    sel.classList.toggle("val-pref", !isEqual);
+  }
+  recalculate();
+}
+
+// ── CALCULATE ─────────────────────────────────────────
+function recalculate() {
+  const n = criteria.length;
+
+  for (let i = 0; i < n; i++)
+    for (let j = i + 1; j < n; j++) {
+      const k = `${i},${j}`;
+      if (!pairValues[k]) pairValues[k] = SAATY_LABELS[0];
+    }
+
+  renderPairsPanel();
+
+  if (n < 2 || !criteria.every(c => c.name.trim())) {
+    resetBadge();
+    renderMatrixPlaceholder();
+    document.getElementById("weightsContainer").innerHTML = `<div class="placeholder"><div class="placeholder-icon">▤</div><div>Ranking will appear once criteria are named</div></div>`;
+    document.getElementById("btnExport").disabled = true;
+    return;
+  }
+
+  const mat = Array.from({length:n}, () => Array(n).fill(1));
+  for (let i = 0; i < n; i++)
+    for (let j = i + 1; j < n; j++) {
+      const v = SAATY_VALUES[pairValues[`${i},${j}`] || SAATY_LABELS[0]];
+      mat[i][j] = v;
+      mat[j][i] = 1 / v;
+    }
+
+  const { weights, lmax, CI, CR } = ahpCalc(mat);
+  lastResult = { mat, weights, lmax, CI, CR, crit: criteria.map(c => c.name.trim()) };
+
+  document.getElementById("statLmax").textContent = lmax.toFixed(4);
+  document.getElementById("statLmax").classList.add("active");
+  document.getElementById("statCI").textContent   = CI.toFixed(4);
+  document.getElementById("statCI").classList.add("active");
+
+  const badge = document.getElementById("crBadge");
+  const crVal  = document.getElementById("crValue");
+  const crNote = document.getElementById("crNote");
+  badge.className = "cr-badge " + (CR < 0.1 ? "good" : "bad");
+  crVal.textContent  = CR.toFixed(4);
+  crNote.textContent = CR < 0.1 ? "✓  Consistent" : "✗  Inconsistent";
+
+  renderMatrixTab(mat, weights, CI, CR);
+  renderWeightsTab(weights, lastResult.crit);
+  document.getElementById("btnExport").disabled = false;
+}
+
+function resetBadge() {
+  const badge = document.getElementById("crBadge");
+  badge.className = "cr-badge";
+  document.getElementById("crValue").textContent  = "—";
+  document.getElementById("crNote").textContent   = "add criteria to begin";
+  document.getElementById("statLmax").textContent = "—";
+  document.getElementById("statLmax").classList.remove("active");
+  document.getElementById("statCI").textContent   = "—";
+  document.getElementById("statCI").classList.remove("active");
+}
+
+function renderMatrixPlaceholder() {
+  document.getElementById("matrixContainer").innerHTML = `<div class="placeholder">
+    <div class="placeholder-icon">⬢</div>
+    <div>Matrix will appear once all criteria are named</div>
+  </div>`;
+}
+
+// ── MATRIX TAB ────────────────────────────────────────
+function renderMatrixTab(mat, weights, CI, CR) {
+  const { crit } = lastResult;
+  const n = crit.length;
+  const crClass = CR < 0.1 ? "td-cr-good" : "td-cr-bad";
+
+  let html = `<div class="matrix-wrap"><table class="matrix-table"><thead><tr>
+    <th class="th-corner"></th>`;
+
+  crit.forEach((name, j) => {
+    html += `<th class="th-col" data-crit-idx="${j}">${esc(name)}</th>`;
+  });
+  html += `<th class="th-weight">Weights</th>
+           <th class="th-weight">CI</th>
+           <th class="th-weight">CR</th>
+  </tr></thead><tbody>`;
+
+  for (let i = 0; i < n; i++) {
+    html += `<tr>
+      <th class="th-row" data-crit-idx="${i}">${esc(crit[i])}</th>`;
+    for (let j = 0; j < n; j++) {
+      const cls = i === j ? "td-diag" : "td-val";
+      const txt = i === j ? "1" : fracStr(mat[i][j]);
+      const isOne = (i === j) || Math.abs(mat[i][j] - 1) < 1e-9;
+      const valColor = i === j ? "" : (isOne ? " td-val-one" : " td-val-pref");
+      html += `<td class="${cls}${valColor}">${txt}</td>`;
+    }
+    html += `<td class="td-weight">${weights[i].toFixed(4)}</td>`;
+    if (i === 0) {
+      html += `<td class="td-ci">${CI.toFixed(4)}</td>
+               <td class="${crClass}">${CR.toFixed(4)}</td>`;
+    } else {
+      html += `<td class="td-empty"></td><td class="td-empty"></td>`;
+    }
+    html += `</tr>`;
+  }
+
+  html += `</tbody></table></div>`;
+  document.getElementById("matrixContainer").innerHTML = html;
+}
+
+// ── TABS ──────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(`tab-${name}`).classList.add("active");
+  btn.classList.add("active");
+}
+
+// ── EXCEL EXPORT ──────────────────────────────────────
+function exportExcel() {
+  if (!lastResult) return;
+  ensureXLSX().then(doExport).catch(() => showToast("Could not load export library", "error"));
+}
+
+function doExport() {
+  const { mat, weights, lmax, CI, CR, crit } = lastResult;
+  const n = crit.length;
+  const wb = XLSX.utils.book_new();
+
+  const s1data = [];
+  s1data.push(["AHP Pairwise Comparison Matrix", "", ""]);
+  s1data.push([`λmax = ${lmax.toFixed(4)}`, `CI = ${CI.toFixed(4)}`, `CR = ${CR.toFixed(4)}`]);
+  s1data.push([]);
+
+  const hdr = ["", ...crit, "Weights", "CI", "CR"];
+  s1data.push(hdr);
+
+  for (let i = 0; i < n; i++) {
+    const row = [crit[i]];
+    for (let j = 0; j < n; j++) {
+      row.push(i === j ? "1" : fracStr(mat[i][j]));
+    }
+    row.push(parseFloat(weights[i].toFixed(4)));
+    row.push(i === 0 ? parseFloat(CI.toFixed(4)) : "");
+    row.push(i === 0 ? parseFloat(CR.toFixed(4)) : "");
+    s1data.push(row);
+  }
+
+  s1data.push([]);
+  s1data.push(["Prepared with AHP Calculator by Md Kamrul Islam, Dept. of Geography and Environment, Jagannath University, Dhaka"]);
+  const ws1 = XLSX.utils.aoa_to_sheet(s1data);
+
+  ws1["!cols"] = [
+    { wch: 20 },
+    ...crit.map(() => ({ wch: 11 })),
+    { wch: 10 }, { wch: 9 }, { wch: 9 },
+  ];
+
+  XLSX.utils.book_append_sheet(wb, ws1, "AHP Matrix");
+
+  const s2data = [];
+  s2data.push(["", ...crit, "Weights"]);
+  for (let i = 0; i < n; i++) {
+    const row = [crit[i]];
+    for (let j = 0; j < n; j++) {
+      row.push(i === j ? "1" : fracStr(mat[i][j]));
+    }
+    row.push(parseFloat(weights[i].toFixed(4)));
+    s2data.push(row);
+  }
+
+  const ws2 = XLSX.utils.aoa_to_sheet(s2data);
+  XLSX.utils.book_append_sheet(wb, ws2, "Matrix (Plain)");
+
+  const rank = crit.map((name, i) => ({ name, w: weights[i] })).sort((a, b) => b.w - a.w);
+  const ws3 = XLSX.utils.aoa_to_sheet([["Rank", "Criterion", "Weight", "Weight %"],
+    ...rank.map((r, i) => [i + 1, r.name, parseFloat(r.w.toFixed(4)), parseFloat((r.w * 100).toFixed(2))])]);
+  ws3["!cols"] = [{ wch: 6 }, { wch: 22 }, { wch: 10 }, { wch: 10 }];
+  XLSX.utils.book_append_sheet(wb, ws3, "Ranking");
+
+  XLSX.writeFile(wb, "AHP_Result.xlsx");
+  showToast("Excel file exported successfully", "success");
+}
+
+// ── WEIGHTS TAB ───────────────────────────────────────
+function renderWeightsTab(weights, crit) {
+  const order = crit.map((n, i) => ({ n, w: weights[i] })).sort((a, b) => b.w - a.w);
+  const max = order[0].w || 1;
+  document.getElementById("weightsContainer").innerHTML = `<div class="rank-list">` +
+    order.map((o, r) => `<div class="rank-row">
+      <span class="rank-no">${r + 1}</span><span class="rank-name" title="${esc(o.n)}">${esc(o.n)}</span>
+      <div class="rank-track"><div class="rank-bar" style="width:${(o.w / max * 100).toFixed(1)}%"></div></div>
+      <span class="rank-pct">${(o.w * 100).toFixed(1)}%</span></div>`).join("") + `</div>`;
+}
+
+// ── EXCEL IMPORT ──────────────────────────────────────
+let xlsxPromise = null;
+function ensureXLSX() {
+  if (typeof XLSX !== "undefined") return Promise.resolve();
+  if (!xlsxPromise) xlsxPromise = new Promise((res, rej) => {
+    const sc = document.createElement("script");
+    sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    sc.onload = res;
+    sc.onerror = () => { xlsxPromise = null; rej(new Error("load failed")); };
+    document.head.appendChild(sc);
+  });
+  return xlsxPromise;
+}
+
+function parseCell(c) {
+  if (typeof c === "number") return c;
+  const t = String(c ?? "").trim().replace(",", ".");
+  const m = t.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  if (m) return parseFloat(m[1]) / parseFloat(m[2]);
+  return /^\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN;
+}
+
+function findMatrix(rows) {
+  const norm = x => String(x ?? "").trim().toLowerCase();
+  const STOP = ["weights", "weight", "ci", "cr"];
+  for (let h = 0; h < Math.min(rows.length, 20); h++) {
+    const names = [];
+    for (let c = 1; c < rows[h].length; c++) {
+      const t = String(rows[h][c] ?? "").trim();
+      if (!t || STOP.includes(t.toLowerCase())) break;
+      names.push(t);
+    }
+    const n = names.length;
+    if (n < 2 || rows.length < h + 1 + n) continue;
+    if (names.every((nm, i) => norm(rows[h + 1 + i][0]) === norm(nm))) return { h, names };
+  }
+  return null;
+}
+
+async function importExcel(file) {
+  if (!file) return;
+  try {
+    await ensureXLSX();
+    const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+    const names = wb.SheetNames;
+    const plain = names.findIndex(n => /plain/i.test(n));
+    const order = [...new Set([plain, 1, 0, ...names.keys()])].filter(i => i >= 0 && i < names.length);
+    let found = null, rows = null, sheetName = "";
+    for (const i of order) {
+      rows = XLSX.utils.sheet_to_json(wb.Sheets[names[i]], { header: 1, defval: "", raw: true });
+      found = findMatrix(rows);
+      if (found) { sheetName = names[i]; break; }
+    }
+    if (!found) return showToast("No AHP matrix found in this file", "error", 4500);
+
+    const { h, names: crit } = found, n = crit.length;
+    const newPairs = {};
+    let snapped = 0, missing = 0;
+    for (let i = 0; i < n; i++)
+      for (let j = i + 1; j < n; j++) {
+        let v = parseCell(rows[h + 1 + i][1 + j]);
+        if (!(v > 0)) { const lo = parseCell(rows[h + 1 + j][1 + i]); v = lo > 0 ? 1 / lo : NaN; }
+        if (!(v > 0)) { missing++; v = 1; }
+        const lbl = labelForValue(v);
+        if (Math.abs(SAATY_VALUES[lbl] - v) > 0.02 * v) snapped++;
+        newPairs[`${i},${j}`] = lbl;
+      }
+
+    if (criteria.some(c => c.name.trim()) && !confirm("Replace the current criteria and comparisons with the imported ones?")) return;
+    criteria = crit.map(name => ({ name }));
+    pairValues = newPairs;
+    renderCriteriaList();
+    recalculate();
+    switchTab("pairs", document.querySelector(".tab-btn"));
+
+    let msg = `Imported ${n} criteria from "${sheetName}"`, type = "success";
+    if (snapped) { msg += ` · ${snapped} value(s) rounded to the Saaty scale`; type = "error"; }
+    if (missing) { msg += ` · ${missing} blank/invalid pair(s) set to 1`; type = "error"; }
+    showToast(msg, type, type === "error" ? 5000 : 2800);
+  } catch (e) {
+    console.error(e);
+    showToast("Could not read that file", "error");
+  } finally {
+    document.getElementById("fileInput").value = "";
+  }
+}
+
+function downloadTemplate() {
+  ensureXLSX().then(() => {
+    const ws = XLSX.utils.aoa_to_sheet([
+      ["", "Cost", "Quality", "Time", "Weights"],
+      ["Cost", "1", "3", "5", ""],
+      ["Quality", "1/3", "1", "2", ""],
+      ["Time", "1/5", "1/2", "1", ""],
+    ]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Matrix (Plain)");
+    XLSX.writeFile(wb, "AHP_Import_Template.xlsx");
+  }).catch(() => showToast("Could not load library", "error"));
+}
+
+(function setupImport() {
+  const dz = document.getElementById("dropzone");
+  document.getElementById("fileInput").addEventListener("change", e => importExcel(e.target.files[0]));
+  ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("drag"); }));
+  ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("drag"); }));
+  dz.addEventListener("drop", e => importExcel(e.dataTransfer.files[0]));
+})();
+
+// ── THEME ─────────────────────────────────────────────
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.getElementById("ttIcon").textContent  = t === "dark" ? "☀" : "☾";
+  document.getElementById("ttLabel").textContent = t === "dark" ? "Light mode" : "Dark mode";
+}
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(next);
+  try { localStorage.setItem("ahp-theme", next); } catch (e) {}
+}
+applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+
+// ── UTILS ─────────────────────────────────────────────
+function esc(s) {
+  return String(s)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;");
+}
+
+function showToast(msg, type = "success", ms = 2800) {
+  const existing = document.querySelector(".toast");
+  if (existing) existing.remove();
+  const t = document.createElement("div");
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${type === "success" ? "✓" : "✕"}</span> ${esc(msg)}`;
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = "0"; setTimeout(() => t.remove(), 300); }, ms);
+}
+
+// ── INIT ──────────────────────────────────────────────
+renderCriteriaList();
+</script>
+</body>
+</html>
